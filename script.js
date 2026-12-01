@@ -184,9 +184,12 @@
   const FX = (() => {
     const canvas = $('fx');
     const ctx = canvas.getContext('2d');
+    // [color principal, punta brillante]
     const PALETTES = [
-      ['#FFC94D', '#FFE7A3'], ['#FF5D8F', '#FFB3C9'], ['#7FE3FF', '#D6F6FF'],
-      ['#B98CFF', '#E3D2FF'], ['#7CFFB2', '#D2FFE6'], ['#FF8A3D', '#FFD0A8'],
+      ['#FFC94D', '#FFE7A3'], ['#FF5D8F', '#FFB3C9'], ['#5FD8FF', '#D6F6FF'],
+      ['#B98CFF', '#E3D2FF'], ['#6DF2A8', '#D2FFE6'], ['#FF8A3D', '#FFD0A8'],
+      ['#FF4D4D', '#FFB0A8'], ['#4D8BFF', '#B8D0FF'], ['#C6FF4D', '#EEFFC2'],
+      ['#FF4DE3', '#FFC2F5'], ['#FFFFFF', '#FFF4E0'],
     ];
     let W = 0, H = 0;
     let rockets = [], sparks = [], flashes = [];
@@ -214,45 +217,73 @@
       const G = 380;
       const vy = -Math.sqrt(2 * G * Math.max(60, y0 - ty));
       const t = -vy / G;
-      rockets.push({ x: x0, y: y0, px: x0, py: y0, vx: (tx - x0) / t, vy, g: G });
+      rockets.push({ x: x0, y: y0, px: x0, py: y0, vx: (tx - x0) / t, vy, g: G, c: pick(PALETTES)[1] });
     }
 
     function burst(x, y) {
       const reduce = reducedMotion.matches;
-      const kind = reduce ? 'peony' : pick(['peony', 'peony', 'ring', 'willow', 'crossette']);
-      const pal = kind === 'willow' ? PALETTES[0] : pick(PALETTES);
-      const pal2 = Math.random() < 0.3 ? pick(PALETTES) : pal;
+      const kind = reduce
+        ? pick(['peony', 'rainbow'])
+        : pick(['peony', 'peony', 'rainbow', 'rainbow', 'ring', 'willow', 'crossette', 'double']);
+      const pal = pick(PALETTES);
+      const pal2 = Math.random() < 0.55 ? pick(PALETTES) : pal;
+      // Algunas chispas cambian de color al apagarse
+      const shift = !reduce && Math.random() < 0.45 ? pick(PALETTES)[0] : null;
       const base = rand(0.32, 0.45) * Math.max(300, Math.min(W, H)) * (reduce ? 0.8 : 1);
-      const n = reduce ? 40 : kind === 'ring' ? 64 : kind === 'crossette' ? 22 : Math.round(rand(80, 120));
-      const tilt = rand(0.35, 1);
 
-      for (let i = 0; i < n; i++) {
-        let vx, vy;
-        if (kind === 'ring') {
-          const a = (i / n) * Math.PI * 2;
-          vx = Math.cos(a) * base;
-          vy = Math.sin(a) * base * tilt;
-        } else {
-          // Proyección de una esfera: más densidad en el borde
+      const make = (vx, vy, color, o = {}) => sparks.push({
+        x, y, px: x, py: y, vx, vy,
+        age: 0,
+        life: rand(...(o.life || [1.1, 1.8])),
+        color,
+        color2: o.color2 || null,
+        drag: o.drag || 0.22,
+        g: o.g || 90,
+        w: o.w || 2.1,
+        twinkle: !reduce && !o.noTwinkle && Math.random() < 0.35,
+        split: o.split ? rand(0.5, 0.75) : 0,
+        tip: o.tip || '#FFFFFF',
+      });
+
+      // Proyección de una esfera: más densidad en el borde
+      const sphere = (count, speed, colorAt, o) => {
+        for (let i = 0; i < count; i++) {
           const a = Math.random() * Math.PI * 2;
           const u = rand(-1, 1);
-          const s = base * Math.sqrt(1 - u * u) * rand(0.9, 1.05);
-          vx = Math.cos(a) * s;
-          vy = Math.sin(a) * s;
+          const s = speed * Math.sqrt(1 - u * u) * rand(0.9, 1.05);
+          make(Math.cos(a) * s, Math.sin(a) * s, colorAt(i), o);
         }
-        const willow = kind === 'willow';
-        sparks.push({
-          x, y, px: x, py: y, vx, vy,
-          age: 0,
-          life: willow ? rand(2.2, 3) : rand(1.1, 1.8),
-          color: i % 2 ? pal[0] : pal2[0],
-          drag: willow ? 0.5 : 0.22,
-          g: willow ? 60 : 90,
-          w: willow ? 1.6 : 2.1,
-          twinkle: !willow && !reduce && Math.random() < 0.35,
-          split: kind === 'crossette' ? rand(0.5, 0.75) : 0,
-          tip: pal[1],
-        });
+      };
+      const two = (i) => (i % 2 ? pal[0] : pal2[0]);
+      const any = () => pick(PALETTES)[0];
+
+      switch (kind) {
+        case 'ring': {
+          const n = 64, tilt = rand(0.35, 1), rot = rand(0, Math.PI);
+          for (let i = 0; i < n; i++) {
+            const a = (i / n) * Math.PI * 2;
+            const vx = Math.cos(a) * base, vy = Math.sin(a) * base * tilt;
+            make(vx * Math.cos(rot) - vy * Math.sin(rot), vx * Math.sin(rot) + vy * Math.cos(rot),
+              two(i), { color2: shift, tip: pal[1], noTwinkle: true });
+          }
+          break;
+        }
+        case 'willow':
+          sphere(90, base, () => pick(['#FFC94D', '#FFE7A3', '#FF8A3D']),
+            { life: [2.2, 3], drag: 0.5, g: 60, w: 1.6, noTwinkle: true, tip: '#FFF4E0' });
+          break;
+        case 'crossette':
+          sphere(22, base, two, { split: true, tip: pal[1] });
+          break;
+        case 'rainbow':
+          sphere(reduce ? 40 : 110, base, any, { color2: shift });
+          break;
+        case 'double':
+          sphere(80, base, () => pal[0], { color2: shift, tip: pal[1] });
+          sphere(45, base * 0.5, pal2 === pal ? any : () => pal2[0], { tip: pal2[1] });
+          break;
+        default:
+          sphere(reduce ? 40 : Math.round(rand(80, 120)), base, two, { color2: shift, tip: pal[1] });
       }
       if (!reduce) flashes.push({ x, y, age: 0 });
       if (onBurst) onBurst(x, y);
@@ -301,7 +332,7 @@
         r.x += r.vx * dt;
         r.y += r.vy * dt;
         ctx.globalAlpha = 0.9;
-        ctx.strokeStyle = '#FFE2A8';
+        ctx.strokeStyle = r.c;
         ctx.lineWidth = 2.4;
         line(r.px, r.py, r.x, r.y);
         if (r.vy >= -40) {
@@ -335,7 +366,7 @@
             born.push({
               x: s.x, y: s.y, px: s.x, py: s.y,
               vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
-              age: 0, life: rand(0.5, 0.8), color: s.tip,
+              age: 0, life: rand(0.5, 0.8), color: s.tip, color2: null,
               drag: 0.3, g: 80, w: 1.6, twinkle: false, split: 0, tip: s.tip,
             });
           }
@@ -344,7 +375,7 @@
         const left = 1 - s.age / s.life;
         if (s.twinkle && left < 0.5 && Math.random() < 0.5) continue;
         ctx.globalAlpha = Math.min(1, left * 1.6);
-        ctx.strokeStyle = left > 0.85 ? s.tip : s.color;
+        ctx.strokeStyle = left > 0.85 ? s.tip : s.color2 && left < 0.5 ? s.color2 : s.color;
         ctx.lineWidth = s.w;
         line(s.px, s.py, s.x, s.y);
       }
@@ -408,7 +439,7 @@
     if (!m) return null;
     const y = +m[1], mo = +m[2], d = +m[3];
     if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
-    if (d > new Date(y, mo, 0).getDate() && !(mo === 2 && d === 29)) return null;
+    if (d > new Date(y, mo, 0).getDate()) return null; // ej. 29/2 en año no bisiesto
     return { y, mo, d };
   }
 

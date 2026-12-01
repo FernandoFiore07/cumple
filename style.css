@@ -26,11 +26,16 @@
 
 /* ---------- Tokens ---------- */
 :root {
-  --night: #17113A;
+  --night: #140F3A;
   --dusk: #2A1F63;
   --plum: #5B2E78;
   --gold: #FFC94D;
   --ember: #FF5D8F;
+  --sky: #5FD8FF;
+  --mint: #6DF2A8;
+  --violet: #B98CFF;
+  --orange: #FF8A3D;
+  --rainbow: linear-gradient(90deg, var(--gold), var(--orange), var(--ember), var(--violet), var(--sky), var(--mint), var(--gold));
   --paper: #FFF4E0;
   --haze: #B8AAE6;
   --rope-a: #D9A35C;
@@ -54,7 +59,13 @@ body {
   font-size: 1.0625rem;
   line-height: 1.5;
   color: var(--paper);
-  background: linear-gradient(180deg, var(--night) 0%, #1F1750 50%, var(--dusk) 78%, var(--plum) 100%) fixed;
+  background:
+    radial-gradient(120% 55% at 50% 118%, rgba(255, 138, 61, .45), transparent 62%),
+    radial-gradient(70% 45% at 0% 105%, rgba(255, 93, 143, .38), transparent 70%),
+    radial-gradient(60% 40% at 100% 100%, rgba(95, 216, 255, .28), transparent 70%),
+    radial-gradient(50% 35% at 85% 10%, rgba(185, 140, 255, .18), transparent 70%),
+    linear-gradient(180deg, var(--night) 0%, #24185E 40%, #45207A 72%, #6E2A84 100%);
+  background-attachment: fixed;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
@@ -66,10 +77,10 @@ body {
   pointer-events: none;
   background-image:
     radial-gradient(1.2px 1.2px at 23px 41px, rgba(255, 255, 255, .9), transparent),
-    radial-gradient(1px 1px at 117px 83px, rgba(255, 244, 224, .7), transparent),
-    radial-gradient(1.6px 1.6px at 171px 19px, rgba(255, 255, 255, .85), transparent),
-    radial-gradient(1px 1px at 61px 137px, rgba(184, 170, 230, .8), transparent),
-    radial-gradient(1px 1px at 199px 151px, rgba(255, 255, 255, .6), transparent);
+    radial-gradient(1.4px 1.4px at 117px 83px, rgba(255, 201, 77, .9), transparent),
+    radial-gradient(1.6px 1.6px at 171px 19px, rgba(95, 216, 255, .9), transparent),
+    radial-gradient(1.3px 1.3px at 61px 137px, rgba(255, 93, 143, .9), transparent),
+    radial-gradient(1.2px 1.2px at 199px 151px, rgba(109, 242, 168, .8), transparent);
   background-size: 220px 170px, 260px 210px, 310px 240px, 190px 230px, 280px 190px;
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 50%, transparent 88%);
           mask-image: linear-gradient(to bottom, #000 0%, #000 50%, transparent 88%);
@@ -108,8 +119,13 @@ h1, p { margin: 0; }
   font-family: var(--display);
   font-weight: 900;
   font-size: clamp(3.25rem, 11vw, 7.5rem);
-  line-height: .88;
+  line-height: .92;
   max-width: 9ch;
+  padding-bottom: .06em;
+  background: var(--rainbow);
+  -webkit-background-clip: text;
+          background-clip: text;
+  color: transparent;
 }
 
 .lead {
@@ -179,7 +195,10 @@ input[aria-invalid="true"] { border-color: var(--ember); }
 .btn.primary:hover { background: #FFD878; }
 
 .btn.ghost { background: transparent; color: var(--paper); border-color: rgba(184, 170, 230, .5); }
-.btn.ghost:hover { background: rgba(255, 244, 224, .06); border-color: var(--paper); }
+.btn.ghost:hover { background: rgba(255, 244, 224, .08); border-color: var(--paper); }
+#demo, #test { border-color: var(--mint); }
+#share { border-color: var(--sky); }
+#edit, #back { border-color: var(--violet); }
 
 /* ---------- Cuenta regresiva ---------- */
 .who {
@@ -206,8 +225,16 @@ input[aria-invalid="true"] { border-color: var(--ember); }
   font-size: clamp(3.4rem, 14vw, 10rem);
   line-height: .85;
   font-variant-numeric: tabular-nums;
-  transition: color .4s, text-shadow .4s;
+  color: var(--c);
+  text-shadow: 0 0 28px color-mix(in srgb, var(--c) 35%, transparent);
+  transition: text-shadow .4s;
 }
+
+/* Un color por unidad */
+.unit:nth-child(1) { --c: var(--gold); }
+.unit:nth-child(2) { --c: var(--ember); }
+.unit:nth-child(3) { --c: var(--sky); }
+.unit:nth-child(4) { --c: var(--mint); }
 
 /* Cada dígito en una celda fija: los números no "bailan" al cambiar */
 .dg { display: inline-block; width: 1ch; text-align: center; }
@@ -215,7 +242,8 @@ input[aria-invalid="true"] { border-color: var(--ember); }
 .lbl {
   margin-top: .5rem;
   font-size: clamp(.85rem, 1.6vw, 1rem);
-  color: var(--haze);
+  font-weight: 600;
+  color: color-mix(in srgb, var(--c) 65%, #fff);
 }
 
 /* Mecha + cohete */
@@ -241,7 +269,9 @@ input[aria-invalid="true"] { border-color: var(--ember); }
   height: 6px;
   transform: translateY(-50%);
   border-radius: 3px;
-  background: repeating-linear-gradient(120deg, var(--rope-a) 0 5px, var(--rope-b) 5px 9px);
+  background: repeating-linear-gradient(120deg,
+    var(--gold) 0 5px, var(--ember) 5px 10px, var(--violet) 10px 15px,
+    var(--sky) 15px 20px, var(--mint) 20px 25px);
   transition: left .25s linear;
 }
 
@@ -305,7 +335,7 @@ input[aria-invalid="true"] { border-color: var(--ember); }
 .note { max-width: 52ch; font-size: .95rem; color: var(--haze); }
 
 /* Últimos 10 segundos */
-body[data-final] .num { color: var(--gold); text-shadow: 0 0 28px rgba(255, 201, 77, .45); }
+body[data-final] .num { text-shadow: 0 0 18px var(--c), 0 0 48px var(--c); }
 body[data-final] .rocket { animation: shake .09s linear infinite alternate; }
 @keyframes shake {
   from { transform: translateX(-1.5px) rotate(-1.5deg); }
@@ -319,11 +349,16 @@ body[data-final] .rocket { animation: shake .09s linear infinite alternate; }
   font-size: clamp(3.5rem, 14vw, 11rem);
   line-height: .96;
   text-wrap: balance;
-  color: var(--gold);
-  text-shadow: 0 0 40px rgba(255, 201, 77, .35), 0 3px 0 rgba(23, 17, 58, .55);
+  padding-bottom: .06em;
+  background: var(--rainbow) 0 0 / 70vw 100% repeat-x;
+  -webkit-background-clip: text;
+          background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 22px rgba(255, 138, 61, .35)) drop-shadow(0 3px 0 rgba(20, 15, 58, .6));
   overflow-wrap: anywhere;
-  animation: arrive .7s cubic-bezier(.2, 1.4, .4, 1) both;
+  animation: arrive .7s cubic-bezier(.2, 1.4, .4, 1) both, flow 5s linear infinite;
 }
+@keyframes flow { to { background-position: 70vw 0; } }
 @keyframes arrive {
   from { transform: scale(.6); opacity: 0; }
   to   { transform: none; opacity: 1; }
