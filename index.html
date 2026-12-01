@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cuenta regresiva de cumpleaños</title>
+  <meta name="description" content="Poné una fecha de cumpleaños y mirá cuánto falta. Cuando llega el momento suena una alarma y arrancan los fuegos artificiales.">
+  <meta name="theme-color" content="#17113A">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%86%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="sky" aria-hidden="true"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <main>
+    <!-- 1. Cargar la fecha -->
+    <section id="setup" class="view" hidden>
+      <h1 class="setup-title">¿Cuándo es el cumple?</h1>
+      <p class="lead">Poné la fecha y te muestro cuánto falta. Cuando llegue, suena una alarma y arrancan los fuegos artificiales.</p>
+
+      <form id="form" novalidate>
+        <label class="field">
+          <span>Nombre</span>
+          <input id="name" type="text" maxlength="40" autocomplete="off" placeholder="Opcional">
+        </label>
+        <label class="field">
+          <span>Fecha de nacimiento o del cumple</span>
+          <input id="date" type="date" required min="1900-01-01" max="2200-12-31">
+        </label>
+        <label class="field">
+          <span>Hora de la alarma</span>
+          <input id="time" type="time" value="00:00">
+        </label>
+        <p id="form-error" class="error" role="alert" hidden></p>
+        <div class="actions">
+          <button type="submit" class="btn primary">Empezar la cuenta</button>
+          <button type="button" id="demo" class="btn ghost">Probar con 10 segundos</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 2. Cuenta regresiva -->
+    <section id="countdown" class="view" hidden>
+      <h1 id="who" class="who">Faltan para el cumple</h1>
+
+      <div class="clock" role="timer" aria-live="off">
+        <div class="unit"><span class="num" id="d">0</span><span class="lbl">días</span></div>
+        <div class="unit"><span class="num" id="h">00</span><span class="lbl">horas</span></div>
+        <div class="unit"><span class="num" id="m">00</span><span class="lbl">minutos</span></div>
+        <div class="unit"><span class="num" id="s">00</span><span class="lbl">segundos</span></div>
+      </div>
+
+      <!-- La mecha se quema a medida que se acerca el cumple -->
+      <div class="fuse" aria-hidden="true">
+        <div class="track" id="track">
+          <div class="ash"></div>
+          <div class="rope"></div>
+          <div class="spark"></div>
+        </div>
+        <svg class="rocket" id="rocket" viewBox="0 0 40 90" width="40" height="90">
+          <path d="M20 2C29 12 31 22 31 30V70H9V30C9 22 11 12 20 2Z" fill="#FFF4E0"/>
+          <path d="M20 2C29 12 31 22 31 30H9C9 22 11 12 20 2Z" fill="#FF5D8F"/>
+          <rect x="9" y="44" width="22" height="6" fill="#FF5D8F"/>
+          <path d="M9 52 1 76 9 70Z M31 52 39 76 31 70Z" fill="#FFC94D"/>
+          <rect x="13" y="70" width="14" height="7" rx="1.5" fill="#7A6BB0"/>
+        </svg>
+      </div>
+
+      <p id="when" class="when"></p>
+      <p id="note" class="note"></p>
+
+      <div class="actions">
+        <button type="button" id="sound" class="btn primary">Activar sonido</button>
+        <button type="button" id="share" class="btn ghost">Copiar link</button>
+        <button type="button" id="test" class="btn ghost">Probar con 10 segundos</button>
+        <button type="button" id="edit" class="btn ghost">Cambiar fecha</button>
+      </div>
+    </section>
+
+    <!-- 3. Celebración -->
+    <section id="party" class="view" hidden>
+      <h1 id="party-title" class="party-title" aria-live="polite">¡Feliz cumpleaños!</h1>
+      <p id="party-sub" class="party-sub"></p>
+      <div class="actions">
+        <button type="button" id="party-sound" class="btn primary">Activar sonido</button>
+        <button type="button" id="stop" class="btn primary">Apagar alarma</button>
+        <button type="button" id="back" class="btn ghost">Cambiar fecha</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
