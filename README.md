@@ -1,4 +1,4 @@
-# Cuenta regresiva de cumpleaños 🎆
+# Cuenta regresiva de cumpleaños
 
 Página web estática: ponés una fecha de cumpleaños y muestra cuánto falta.
 Cuando llega a cero suena una alarma (bip-bip + "Cumpleaños feliz") y arrancan los fuegos artificiales.
@@ -17,38 +17,12 @@ script.js
 fonts/   (Big Shoulders Display y Karla, licencia OFL)
 ```
 
-## Publicar en GitHub Pages
-
-### Opción A: desde la web de GitHub
-
-1. Creá un repositorio público nuevo, por ejemplo `cumple`.
-2. **Add file → Upload files** y arrastrá todo el contenido de esta carpeta (incluida `fonts/`).
-3. **Commit changes**.
-4. **Settings → Pages → Build and deployment**:
-   - Source: **Deploy from a branch**
-   - Branch: **main** / **(root)** → **Save**
-5. En 1–2 minutos queda online en `https://TU-USUARIO.github.io/cumple/`.
-
-### Opción B: con git
-
-```bash
-cd cumple
-git init
-git add .
-git commit -m "Cuenta regresiva de cumpleaños"
-git branch -M main
-git remote add origin https://github.com/TU-USUARIO/cumple.git
-git push -u origin main
-```
-
-Después activá Pages igual que en el paso 4.
-
 ## Link compartible
 
 Al empezar la cuenta, la dirección se actualiza con los datos:
 
 ```
-https://TU-USUARIO.github.io/cumple/?n=Ana&f=2000-12-25&h=00:00
+https://fernandofiore07.github.io/cumple/?n=Ana&f=2000-12-25&h=00:00
 ```
 
 | Parámetro | Qué es | Obligatorio |
